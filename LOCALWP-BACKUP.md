@@ -54,12 +54,17 @@ Your local site: `http://janaushdhi-kendra.local/wp-admin/`.
 4. Save Changes → click the **authenticate with Google** link it shows → sign in
    → **Allow** → you're bounced back to the "Complete setup" button → click it.
 
-### A2. Choose what + schedule
+### A2. Choose what + schedule + auto-delete old backups
 1. Still on the Settings tab: set **Files backup schedule** = Weekly (or your
-   choice) and **Database backup schedule** = Weekly. Keep e.g. 2 retained.
-2. **Include in files backup:** leave all checked (themes, plugins, uploads,
+   choice) and **Database backup schedule** = Weekly.
+2. **Retention (auto-delete old on new):** set **"Retain this many scheduled
+   backups"** = `1` (files) and **"...and this many database backups"** = `1`.
+   UpdraftPlus then **deletes the previous backup from Google Drive automatically
+   after each successful new one** — Drive never fills up, you always have the
+   latest. Bump to `2`–`3` if you want a couple of older ones as a safety margin.
+3. **Include in files backup:** leave all checked (themes, plugins, uploads,
    others) = full site.
-3. **Save Changes.**
+4. **Save Changes.**
 
 ### A3. Run the first backup
 1. **Backup / Restore** tab → **Backup Now**.

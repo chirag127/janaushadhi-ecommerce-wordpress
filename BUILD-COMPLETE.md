@@ -563,9 +563,274 @@ days. Two safety nets:
 
 ---
 
+---
+
+# APPENDIX A — Theme source (recreate the child theme from scratch)
+
+The repo ships `janaushadhi-child.zip` ready to upload (Step 2). If it's ever
+lost, recreate the theme from the three files below: make a folder
+`janaushadhi-child/`, add these files, zip it (with `style.css` at the zip root),
+and upload it in Step 2.
+
+### A.1 `style.css`
+```css
+/*
+Theme Name:   Jan Aushadhi Child
+Theme URI:    https://example.com/janaushadhi
+Description:  Child theme for the Jan Aushadhi generic-medicines ecommerce store. Built on Astra. Pharmacy/healthcare palette, WooCommerce + Elementor friendly, mobile-first, light/dark mode via CSS custom properties.
+Author:       Jan Aushadhi Store
+Template:     astra
+Version:      1.0.0
+License:      GNU General Public License v2 or later
+License URI:  https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:  janaushadhi-child
+Tags:         woocommerce, elementor, pharmacy, healthcare, e-commerce
+*/
+
+/* 1. DESIGN TOKENS - pharmacy / healthcare palette (WCAG AA aware) */
+:root {
+  --ja-primary:        #1B7A43;
+  --ja-primary-dark:   #146034;
+  --ja-primary-light:  #2E9E5B;
+  --ja-secondary:      #0F6FB8;
+  --ja-secondary-dark: #0B568F;
+  --ja-accent:         #F5A623;
+  --ja-success: #2E9E5B;
+  --ja-warning: #E8A100;
+  --ja-danger:  #C0392B;
+  --ja-info:    #0F6FB8;
+  --ja-bg:          #FFFFFF;
+  --ja-bg-alt:      #F4F8F6;
+  --ja-surface:     #FFFFFF;
+  --ja-border:      #E2E8E5;
+  --ja-text:        #1A2B22;
+  --ja-text-muted:  #52605A;
+  --ja-link:        #0F6FB8;
+  --ja-font-heading: "Poppins", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ja-font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ja-fs-base: 16px;
+  --ja-lh-base: 1.65;
+  --ja-lh-heading: 1.25;
+  --ja-radius: 10px;
+  --ja-radius-sm: 6px;
+  --ja-shadow: 0 2px 8px rgba(26, 43, 34, 0.08);
+  --ja-shadow-lg: 0 8px 28px rgba(26, 43, 34, 0.12);
+  --ja-container: 1200px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ja-bg:#0E1512; --ja-bg-alt:#14201A; --ja-surface:#16221C; --ja-border:#24352C;
+    --ja-text:#E7EFEA; --ja-text-muted:#A9B7B0; --ja-link:#5FB0E8;
+    --ja-primary:#37B36A; --ja-primary-light:#4CC77E; --ja-secondary:#4FA3DC;
+    --ja-shadow:0 2px 8px rgba(0,0,0,0.5); --ja-shadow-lg:0 8px 28px rgba(0,0,0,0.6);
+  }
+}
+:root[data-theme="dark"] {
+  --ja-bg:#0E1512; --ja-bg-alt:#14201A; --ja-surface:#16221C; --ja-border:#24352C;
+  --ja-text:#E7EFEA; --ja-text-muted:#A9B7B0; --ja-link:#5FB0E8;
+  --ja-primary:#37B36A; --ja-primary-light:#4CC77E; --ja-secondary:#4FA3DC;
+  --ja-shadow:0 2px 8px rgba(0,0,0,0.5); --ja-shadow-lg:0 8px 28px rgba(0,0,0,0.6);
+}
+
+/* 2. BASE */
+body { font-family: var(--ja-font-body); font-size: var(--ja-fs-base); line-height: var(--ja-lh-base); color: var(--ja-text); background-color: var(--ja-bg); }
+h1,h2,h3,h4,h5,h6,.entry-title,.site-title { font-family: var(--ja-font-heading); line-height: var(--ja-lh-heading); color: var(--ja-text); }
+a { color: var(--ja-link); }
+a:hover, a:focus { color: var(--ja-primary); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--ja-secondary); outline-offset: 2px; }
+
+/* 3. BUTTONS / CTAs */
+.ja-btn, .woocommerce a.button, .woocommerce button.button, .woocommerce .button,
+.woocommerce #respond input#submit, .woocommerce a.button.alt, .woocommerce button.button.alt {
+  background-color: var(--ja-primary); color:#fff; border-radius: var(--ja-radius-sm);
+  font-family: var(--ja-font-heading); font-weight:600; border:none;
+  transition: background-color .18s ease, transform .05s ease;
+}
+.woocommerce a.button:hover, .woocommerce button.button:hover, .woocommerce .button:hover,
+.woocommerce a.button.alt:hover, .woocommerce button.button.alt:hover { background-color: var(--ja-primary-dark); color:#fff; }
+.ja-btn--accent { background-color: var(--ja-accent); color:#1A2B22; }
+.ja-btn--secondary { background-color: var(--ja-secondary); color:#fff; }
+
+/* 4. WOOCOMMERCE */
+.woocommerce ul.products li.product, .woocommerce-page ul.products li.product {
+  background: var(--ja-surface); border:1px solid var(--ja-border); border-radius: var(--ja-radius);
+  box-shadow: var(--ja-shadow); padding:12px; transition: box-shadow .2s ease, transform .2s ease;
+}
+.woocommerce ul.products li.product:hover { box-shadow: var(--ja-shadow-lg); transform: translateY(-2px); }
+.woocommerce ul.products li.product .price, .woocommerce div.product p.price, .woocommerce div.product span.price {
+  color: var(--ja-primary-dark); font-weight:700; font-family: var(--ja-font-heading);
+}
+.woocommerce span.onsale { background-color: var(--ja-accent); color:#1A2B22; border-radius:999px; }
+.woocommerce .star-rating span::before, .woocommerce p.stars a::before { color: var(--ja-accent); }
+.ja-trust-badge { display:inline-flex; align-items:center; gap:6px; background: var(--ja-bg-alt); border:1px solid var(--ja-border); color: var(--ja-primary-dark); border-radius:999px; padding:4px 12px; font-size:.85rem; font-weight:600; }
+
+/* 5. HEADER / CART / SEARCH */
+.ja-announcement-bar { background: var(--ja-primary); color:#fff; font-size:.85rem; }
+.ja-announcement-bar .ja-container { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:6px; padding-bottom:6px; }
+.ja-announcement-bar .ja-helpline { color:#fff; }
+.ja-footer-trust { text-align:center; }
+.ja-footer-trust p { margin:6px 0; color: var(--ja-text-muted); }
+.ja-copyright { color: var(--ja-text-muted); font-size:.85rem; }
+.ja-sticky-header { position:sticky; top:0; z-index:999; background: var(--ja-surface); box-shadow: var(--ja-shadow); }
+.ja-search-form input[type="search"] { border:1px solid var(--ja-border); border-radius:999px; padding:10px 18px; background: var(--ja-bg); color: var(--ja-text); width:100%; }
+.ja-cart-count { background: var(--ja-accent); color:#1A2B22; border-radius:999px; padding:0 7px; font-size:.75rem; font-weight:700; }
+
+/* 6. SECTIONS / UTILITY */
+.ja-section { padding:56px 0; }
+.ja-section--alt { background: var(--ja-bg-alt); }
+.ja-container { max-width: var(--ja-container); margin:0 auto; padding:0 16px; }
+.ja-card { background: var(--ja-surface); border:1px solid var(--ja-border); border-radius: var(--ja-radius); box-shadow: var(--ja-shadow); padding:20px; }
+.ja-theme-toggle { background:transparent; border:1px solid var(--ja-border); color: var(--ja-text); border-radius:999px; padding:6px 12px; cursor:pointer; }
+
+/* 7. MOBILE RESPONSIVE */
+@media (max-width:921px) { .ja-section { padding:40px 0; } .woocommerce a.button, .woocommerce button.button { min-height:44px; } }
+@media (max-width:544px) {
+  :root { --ja-fs-base:15px; }
+  .ja-section { padding:28px 0; }
+  .ja-announcement-bar .ja-container { flex-direction:column; gap:2px; text-align:center; }
+  .woocommerce ul.products[class*="columns-"] li.product { width:100%; float:none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+```
+
+### A.2 `functions.php`
+Enqueues Astra + child styles + Google Fonts (Poppins/Inter), declares
+WooCommerce support, forces the ₹ symbol, sets 24 products/page, adds the trust
+badge, announcement bar, sticky header, footer trust strip, copyright, the
+`[ja_helpline]` shortcode, and a dependency-free dark-mode toggle.
+```php
+<?php
+/** Jan Aushadhi Child theme functions. Child of Astra. Dependency-free. */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+function janaushadhi_enqueue_styles() {
+	wp_enqueue_style( 'astra-parent-style', get_template_directory_uri() . '/style.css', array(), wp_get_theme( 'astra' )->get( 'Version' ) );
+	wp_enqueue_style( 'janaushadhi-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap', array(), null );
+	wp_enqueue_style( 'janaushadhi-child-style', get_stylesheet_uri(), array( 'astra-parent-style', 'janaushadhi-fonts' ), wp_get_theme()->get( 'Version' ) );
+}
+add_action( 'wp_enqueue_scripts', 'janaushadhi_enqueue_styles', 15 );
+
+function janaushadhi_after_setup_theme() {
+	add_theme_support( 'woocommerce' );
+	add_theme_support( 'wc-product-gallery-zoom' );
+	add_theme_support( 'wc-product-gallery-lightbox' );
+	add_theme_support( 'wc-product-gallery-slider' );
+	add_theme_support( 'align-wide' );
+	add_theme_support( 'responsive-embeds' );
+}
+add_action( 'after_setup_theme', 'janaushadhi_after_setup_theme' );
+
+function janaushadhi_inr_symbol( $currency_symbol, $currency ) {
+	if ( 'INR' === $currency ) { $currency_symbol = '&#8377;'; }
+	return $currency_symbol;
+}
+add_filter( 'woocommerce_currency_symbol', 'janaushadhi_inr_symbol', 10, 2 );
+
+function janaushadhi_products_per_page() { return 24; }
+add_filter( 'loop_shop_per_page', 'janaushadhi_products_per_page', 20 );
+
+function janaushadhi_single_product_trust_note() {
+	echo '<p class="ja-trust-badge">&#10003; Genuine generic medicine &middot; Govt. of India PMBJP</p>';
+}
+add_action( 'woocommerce_single_product_summary', 'janaushadhi_single_product_trust_note', 25 );
+
+function janaushadhi_enable_reviews() {
+	if ( 'no' === get_option( 'woocommerce_enable_reviews' ) ) { update_option( 'woocommerce_enable_reviews', 'yes' ); }
+}
+add_action( 'admin_init', 'janaushadhi_enable_reviews' );
+
+function janaushadhi_helpline_shortcode() { return '<span class="ja-helpline">Helpline: 1800-XXX-XXXX (9am-9pm)</span>'; }
+add_shortcode( 'ja_helpline', 'janaushadhi_helpline_shortcode' );
+
+function janaushadhi_announcement_bar() {
+	echo '<div class="ja-announcement-bar"><div class="ja-container">'
+		. '<span>&#128666; Free delivery on orders over &#8377;500</span>'
+		. '<span>' . do_shortcode( '[ja_helpline]' ) . '</span></div></div>';
+}
+add_action( 'astra_header_before', 'janaushadhi_announcement_bar' );
+
+function janaushadhi_sticky_header_class( $classes ) { $classes[] = 'ja-sticky-header'; return $classes; }
+add_filter( 'astra_site_header_class', 'janaushadhi_sticky_header_class' );
+
+function janaushadhi_footer_trust_strip() {
+	echo '<div class="ja-footer-trust ja-section--alt"><div class="ja-container">'
+		. '<p class="ja-trust-badge">&#10003; Genuine generic medicines &middot; Govt. of India PMBJP</p>'
+		. '<p>Secure payments via Razorpay (UPI / cards / netbanking) &middot; Cash on Delivery available.</p>'
+		. '<p>' . do_shortcode( '[ja_helpline]' ) . '</p></div></div>';
+}
+add_action( 'astra_footer_before', 'janaushadhi_footer_trust_strip' );
+
+function janaushadhi_footer_copyright( $output ) {
+	$year = gmdate( 'Y' );
+	return '<span class="ja-copyright">&copy; ' . esc_html( $year )
+		. ' Jan Aushadhi Generic Medicines. Under the Pradhan Mantri Bhartiya Janaushadhi Pariyojana.</span>';
+}
+add_filter( 'astra_footer_copyright', 'janaushadhi_footer_copyright' );
+
+function janaushadhi_dark_mode_toggle() { ?>
+	<script>
+	(function () {
+		try { var stored = localStorage.getItem('ja-theme'); if (stored) { document.documentElement.setAttribute('data-theme', stored); } } catch (e) {}
+		document.addEventListener('DOMContentLoaded', function () {
+			var btn = document.createElement('button');
+			btn.className = 'ja-theme-toggle'; btn.type = 'button';
+			btn.setAttribute('aria-label', 'Toggle dark mode'); btn.textContent = 'Toggle theme';
+			btn.style.position='fixed'; btn.style.right='16px'; btn.style.bottom='16px'; btn.style.zIndex='1000';
+			btn.addEventListener('click', function () {
+				var cur = document.documentElement.getAttribute('data-theme');
+				var next = (cur === 'dark') ? 'light' : 'dark';
+				document.documentElement.setAttribute('data-theme', next);
+				try { localStorage.setItem('ja-theme', next); } catch (e) {}
+			});
+			document.body.appendChild(btn);
+		});
+	})();
+	</script>
+<?php }
+add_action( 'wp_footer', 'janaushadhi_dark_mode_toggle' );
+```
+
+### A.3 `woocommerce/product-searchform.php` (branded search override)
+```php
+<?php
+/** Override of woocommerce/templates/product-searchform.php. */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+?>
+<form role="search" method="get" class="woocommerce-product-search ja-search-form" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+	<label class="screen-reader-text" for="woocommerce-product-search-field-<?php echo esc_attr( $index ); ?>"><?php esc_html_e( 'Search for medicines:', 'janaushadhi-child' ); ?></label>
+	<input type="search" id="woocommerce-product-search-field-<?php echo esc_attr( $index ); ?>" class="search-field"
+		placeholder="<?php echo esc_attr__( 'Search medicines by name...', 'janaushadhi-child' ); ?>"
+		value="<?php echo get_search_query(); ?>" name="s" />
+	<button type="submit" class="ja-btn" value="<?php echo esc_attr_x( 'Search', 'submit button', 'janaushadhi-child' ); ?>">
+		<?php echo esc_html_x( 'Search', 'submit button', 'janaushadhi-child' ); ?>
+	</button>
+	<input type="hidden" name="post_type" value="product" />
+</form>
+```
+
+---
+
+# APPENDIX B — Regenerate the product catalog
+
+The repo ships the catalog ready to import (`import/products.csv` + 5 chunks).
+To rebuild it from the source medicine list:
+```bash
+python import/build_products_csv.py     # full products.csv (2,439 rows, 62 categories) from source meds.csv
+python scripts/split-products-csv.py    # re-split into import/chunks/products-01..05.csv
+```
+The builder normalizes 68 raw `Group Name` variants into **62 canonical
+categories** (e.g. `Anti-fungal`+`Anti-Fungal` → **Anti-Fungal**) and emits
+standard WooCommerce columns (`Type=simple`, `SKU`=Drug Code, `Name`=Generic
+Name, `Regular price`=MRP INR, `Categories`=`Medicines > <Category>`,
+`In stock?=1`, `Tax status=taxable`). Product images aren't in the source data —
+set a placeholder in WooCommerce → Settings → Products, or add an `Images` column
+of URLs later.
+
+---
+
 # Repo deliverables (all committed here)
 
-- `BUILD-COMPLETE.md` — this guide.
+- `BUILD-COMPLETE.md` — this guide (self-contained; theme source in Appendix A).
 - `theme/` + `janaushadhi-child.zip` — installable Astra child theme.
 - `import/products.csv` + `import/chunks/*` — catalog (full + 5 chunks).
 - `import/build_products_csv.py` — regenerate the full CSV from source.

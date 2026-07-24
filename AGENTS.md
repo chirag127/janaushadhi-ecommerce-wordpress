@@ -1,22 +1,19 @@
 # AGENTS.md
 
-<!-- INSFORGE:START -->
-## InsForge backend
+## Backend
 
-This project uses [InsForge](https://insforge.dev): an all-in-one, open-source Postgres-based backend (BaaS) that gives this app a database, authentication, file storage, edge functions, realtime, an AI model gateway, and payments through one platform.
+WordPress runs on **MySQL** via WooCommerce. There is no separate BaaS (no InsForge, no Neon, no Supabase). The database is managed by the WordPress host (InfinityFree/LocalWP/Wasmer). Do not attempt to add or wire any external Postgres backend to this repo.
 
-- **Project:** **janaushadhi-shared** (API base `https://ht574p3t.us-east.insforge.app`)
-- **Skills:** these InsForge skills are installed for supported coding agents. Reach for them before implementing any InsForge feature instead of guessing the API:
-  - `insforge`: app code with the `@insforge/sdk` client (database CRUD, auth, storage, edge functions, realtime, AI, email, and Stripe payments).
-  - `insforge-cli`: backend and infrastructure via the `insforge` CLI (projects, SQL, migrations, RLS policies, storage buckets, functions, secrets, payment setup, schedules, deploys).
-  - `insforge-debug`: diagnosing failures (SDK/HTTP errors, RLS denials, auth and OAuth issues) and running security or performance audits.
-  - `insforge-integrations`: wiring external auth providers (Clerk, Auth0, WorkOS, Better Auth, etc.) for JWT-based RLS, or the OKX x402 payment facilitator.
-  - `find-skills`: discovering additional skills on demand.
-- **Credentials:** app code reads keys from `.env.local`; the CLI reads `.insforge/project.json`. Never hardcode or commit keys.
+## Payments
 
-Key patterns:
+Razorpay for WooCommerce (INR). Keys are entered in WP Admin only — never committed to git.
 
-- Database inserts take an array: `insert([{ ... }])`.
-- Reference users with `auth.users(id)`; use `auth.uid()` in RLS policies.
-- For storage uploads, persist both the returned `url` and `key`.
-<!-- INSFORGE:END -->
+## What lives in this repo
+
+- `theme/` + `janaushadhi-child.zip` — Astra child theme (config/code).
+- `import/` — WooCommerce product-import CSVs (2,439 medicines, 62 categories).
+- `docs/` — per-topic runbooks (deploy, Razorpay, SEO, performance, WooCommerce settings).
+- `scripts/` — CSV-split helper.
+- `BUILD-COMPLETE.md` / `SITE.md` / `README.md` — master build guides.
+
+Do not touch theme code, import CSVs, or `janaushadhi-child.zip` unless the task explicitly targets them.

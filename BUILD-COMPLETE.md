@@ -494,6 +494,5 @@ cart/checkout/my-account; exclude `woocommerce_cart_hash`,
 # Backend portability note
 
 This is a config/theme/CSV deliverable, not app code — the "backend-portable"
-rule (Firebase/Supabase/InsForge/Neon) does NOT apply; WordPress owns its own
-MySQL. Parity with the sibling storefronts (astro/nextjs/laravel) is via the
+rule does NOT apply; WordPress owns its own MySQL via WooCommerce. Parity with the sibling storefronts (astro/nextjs/laravel) is via the
 shared `products.csv`, not a shared DB.

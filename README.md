@@ -144,9 +144,7 @@ Reads `C:\g\janaushadhi-ecommerce-astro\meds.csv` and writes `products.csv`
 ---
 
 ## Notes
-- WooCommerce uses its own WordPress MySQL database (standard WP). It does **not**
-  connect to any shared Postgres/InsForge backend; catalog parity is achieved via
-  the generated `import/products.csv`.
+- WooCommerce uses its own WordPress MySQL database (standard WP). No external Postgres/BaaS backend; catalog parity with sibling storefronts is via the generated `import/products.csv`.
 - Product images are not in the source data; add a placeholder and/or image URLs
   later (see `import/README.md`).
 - Verify current **GST** rates for medicines with a tax professional before launch.

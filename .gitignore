@@ -4,8 +4,7 @@
 *.log
 .DS_Store
 
-# InsForge & AI agent skills
-.insforge
+# AI agent skills
 .agent
 .agents
 .augment

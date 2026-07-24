@@ -110,6 +110,6 @@ WordPress → then §2–§7 above.
 ## 11. Backend portability note
 
 This is a config/theme/CSV deliverable, not app code — so the "backend-portable"
-rule (Firebase/Supabase/InsForge/Neon) does NOT apply; WordPress owns its own
-MySQL. Parity with the sibling storefronts (astro/nextjs/laravel) is maintained
-via the shared `products.csv`, not a shared DB.
+rule does NOT apply; WordPress owns its own MySQL via WooCommerce. Parity with
+the sibling storefronts (astro/nextjs/laravel) is maintained via the shared
+`products.csv`, not a shared DB.

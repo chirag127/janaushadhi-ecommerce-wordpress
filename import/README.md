@@ -76,4 +76,4 @@ python build_products_csv.py --src /path/meds.csv --out /path/products.csv
   **WooCommerce > Settings > Products**, and/or add an `Images` column with
   image URLs to the CSV later (the importer downloads them).
 - Prices are entered as MRP. Configure tax display in
-  **WooCommerce > Settings > Tax** (see `docs/woocommerce-settings.md`).
+  **WooCommerce > Settings > Tax** (see `BUILD-COMPLETE.md` Step 4).

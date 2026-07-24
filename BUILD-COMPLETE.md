@@ -8,7 +8,9 @@ zero to live, including hosting, catalog import, payments, SEO, and performance.
 - **Stack:** WordPress + WooCommerce + Elementor + Astra + Jan Aushadhi child theme.
 - **Catalog:** 2,439 medicines / 62 categories under one `Medicines` parent.
 - **Payments:** Razorpay (test mode) + Cash on Delivery.
-- **Cost:** free path (Wasmer/InfinityFree free MySQL).
+- **Workflow:** build on **LocalWP** (free, offline, on your PC) → migrate to
+  **InfinityFree** (free live host) with **All-in-One WP Migration**.
+- **Cost:** ₹0 — LocalWP, InfinityFree, and every plugin here are free, no card.
 
 > This repo ships the theme (`theme/` + `janaushadhi-child.zip`), the catalog
 > (`import/products.csv` + `import/chunks/*`), and helper scripts. This guide
@@ -18,12 +20,16 @@ zero to live, including hosting, catalog import, payments, SEO, and performance.
 
 # STEP 0 — What you need first
 
-1. A WordPress site (host chosen in **Step 1**). WordPress must be installed and
-   you must be able to reach `your-site/wp-admin`.
+1. **LocalWP** installed (free, from localwp.com) — you build the whole store
+   locally first, then migrate it live. This is the recommended path: build
+   offline with no time limits, then push a finished site to InfinityFree.
 2. This repo checked out locally (for the theme zip + product CSVs).
 3. Python installed locally (only to regenerate CSV chunks if needed — the
    pre-split chunks are already committed).
-4. Your Razorpay **test** keys (Step 7). No credit card needed for any of this.
+4. Your Razorpay **test** keys (Step 7). No credit card needed for anything here.
+
+**The build path:**
+`Build on LocalWP (Steps 1–11)` → `Migrate to InfinityFree (Step 12)` → live.
 
 Site map you're building:
 
@@ -41,40 +47,27 @@ Site map you're building:
 
 ---
 
-# STEP 1 — Choose a host and install WordPress
+# STEP 1 — Build locally on LocalWP
 
-Pick ONE. Both are free and need no credit card.
+Build the entire store on your PC first (no host timeouts, no deletion risk while
+you work), then migrate it live in Step 12.
 
-## Option A — InfinityFree (free MySQL — most reliable for WooCommerce)
+1. Download + install **LocalWP** (localwp.com — free, Windows/Mac/Linux).
+2. **+ Create a new site** → name it e.g. **janaushdhi-kendra** → LocalWP sets up
+   WordPress + PHP + MySQL automatically. Set an admin **username + password** →
+   **WRITE THEM DOWN**.
+3. Prefer **PHP 8.1+** in the site's settings (matches production).
+4. Click **WP Admin** / **Open site** → you're at
+   `http://janaushdhi-kendra.local/wp-admin`. Build Steps 2–11 here.
 
-1. Go to **infinityfree.com → Sign Up** (email + password, no card).
-2. **Create Account** (InfinityFree calls a website an "account"). Pick a free
-   subdomain, e.g. `janaushdhi.rf.gd` or `janaushdhi.great-site.net`. Wait ~5 min
-   for activation.
-3. Click **Control Panel** for the new site.
-4. **Softaculous Apps Installer → WordPress → Install.** Set an admin
-   **username + password** → **WRITE THEM DOWN** (this is your WP login). It
-   auto-creates the MySQL database; you never touch the DB directly.
-5. Visit `your-site.rf.gd/wp-admin` → log in.
+**Why LocalWP:** free forever, real MySQL, a built-in database viewer (Adminer),
+WP-CLI, and — crucially — you build with no time pressure, then ship a finished
+site. LocalWP find your site files via right-click → **Show folder**
+(`app/public/`).
 
-**InfinityFree limits to expect:** no SSH/WP-CLI (everything via web UI); daily
-hit limits (throttles under real traffic — fine for demo); big imports time out
-(that's why the catalog import in Step 6 is chunked).
-
-## Option B — Wasmer (`janaushdhi.wasmer.app` — WASM PHP + SQLite)
-
-```powershell
-winget install wasmer.wasmer      # or:  iwr https://win.wasmer.io -useb | iex
-wasmer login
-wasmer deploy --template wordpress   # app name: janaushdhi
-```
-⚠️ Wasmer runs PHP + SQLite in WASM — WordPress core + this theme work, but some
-WooCommerce add-ons warn ("64-bit PHP", plugin incompatibility). If the store
-misbehaves, fall back to InfinityFree (Option A).
-
-> **Reality check:** no fully-free host runs a heavy WooCommerce store perfectly.
-> For real paying traffic, a ~₹250/mo shared host is the reliable step up —
-> everything here migrates straight over (standard WP + MySQL, no lock-in).
+> **Migrating live comes in Step 12** (All-in-One WP Migration → InfinityFree).
+> You could also build directly on InfinityFree, but LocalWP is faster and can't
+> be deleted mid-build.
 
 ---
 
@@ -146,6 +139,9 @@ WP Admin → **Plugins → Add New** → install + activate, in this order:
 - **CookieYes** (or similar) — cookie-consent banner.
 - **FiboSearch (Ajax Search for WooCommerce)** — fast live search across 2,439
   products.
+- **All-in-One WP Migration** — the migration tool. Used in **Step 12** to move
+  the finished LocalWP site to InfinityFree; its free version **rewrites the URL
+  automatically** on import (LocalWP → live domain). Install it on both sides.
 - **Elementor Pro** *(optional, paid)* — Theme Builder for custom
   header/footer/product templates. Free tier + Astra covers the basics.
 
@@ -234,21 +230,29 @@ images/descriptions and display order under **Products → Categories**.
 
 ---
 
-# STEP 6 — Import the 2,439 products (CHUNKED)
+# STEP 6 — Import the 2,439 products
 
-Free hosts time out on a 2,439-row import, so use the pre-split chunks committed
-in this repo: `import/chunks/products-01.csv` … `products-05.csv` (≈500 rows each).
+You're importing on **LocalWP** (your PC), which has no host timeout — so you can
+import the **full** `import/products.csv` in one go. (The `.wpress` migration in
+Step 12 then carries the whole catalog to InfinityFree at once — no chunked
+re-import on the live host.)
+
+The 5 pre-split chunks (`import/chunks/products-01.csv` … `products-05.csv`,
+≈500 rows each) are a **fallback** only if you ever import directly on a free
+host that times out.
 
 1. WP Admin → **Products → Import** (button at top of All Products).
-2. **Choose File** → `import/chunks/products-01.csv` → **Continue**.
+2. **Choose File** → `import/products.csv` (full) — or a chunk if importing on a
+   timeout-prone host → **Continue**.
 3. **Column mapping:** the importer auto-maps standard headers. Verify these are
    mapped: `SKU`, `Name`, `Regular price`, `Categories`, `Short description`,
    `Description`, `In stock?`, `Published`.
 4. Leave **"Update existing products"** UNCHECKED on first import (check it on
    re-imports so matching SKUs update instead of duplicating).
-5. **Run the importer.**
-6. Repeat for `products-02.csv` … `products-05.csv`, **in order**. WooCommerce
-   dedupes by SKU (Drug Code), so re-running a chunk is safe.
+5. **Run the importer.** (Full CSV on LocalWP finishes in a few minutes.)
+6. *(Chunk fallback only)* if you imported a chunk, repeat `products-02.csv` …
+   `products-05.csv` **in order**. WooCommerce dedupes by SKU (Drug Code), so
+   re-running a chunk is safe.
 7. Confirm: **Products → Categories** shows the `Medicines` parent + 62
    subcategories; **Products** shows the full catalog.
 
@@ -469,27 +473,86 @@ cart/checkout/my-account; exclude `woocommerce_cart_hash`,
 
 ---
 
-# STEP 11 — Custom domain + go-live
+# STEP 11 — Final check on LocalWP
 
-1. **Custom domain:** you own `oriz.in`. In the host's panel add
-   `janaushadhi.oriz.in` (or the stack-specific `janaushadhi-wordpress.oriz.in`),
-   then add a **CNAME** in Cloudflare DNS pointing that subdomain → the host's
-   target. SSL is free via the host panel / Cloudflare.
-2. **Pre-launch full test:** place a complete order via **COD** and via
-   **Razorpay test** → check order emails + PDF invoice → check mobile layout →
-   run the SEO + performance checklists above.
-3. **Backups:** confirm UpdraftPlus scheduled backups are running.
-4. Switch Razorpay to **Live** (Step 7) only after a successful live test.
+Before migrating, confirm the local store is complete:
+- Home, /shop, a product page, /cart, /my-account all load.
+- Place a **COD** test order and a **Razorpay test** order end to end.
+- 2,439 products + 62 categories present; homepage set (Settings → Reading).
+
+---
+
+# STEP 12 — Migrate LocalWP → InfinityFree (All-in-One WP Migration)
+
+This moves the finished local store to the free live host. Use **All-in-One WP
+Migration** — its free version **rewrites the URL automatically**
+(`janaushdhi-kendra.local` → your live domain). (UpdraftPlus free does NOT fix
+the URL on a domain change, and InfinityFree has no WP-CLI to fix it manually —
+so All-in-One is the correct free tool here.)
+
+### 12a. Export from LocalWP
+1. In the LocalWP site → Plugins → Add New → install **All-in-One WP Migration**.
+2. **All-in-One WP Migration → Export → Export to → File.**
+   - *(Optional but recommended for the domain change)* open **Advanced /
+     Find & Replace**, set **Find** = `janaushdhi-kendra.local`, **Replace with**
+     = your live URL (e.g. `janaushadhi-wordpress.oriz.in` or the `.rf.gd` one).
+     On import it rewrites URLs either way, but setting it here is cleaner.
+3. Download the `.wpress` file.
+
+> If the site is large, All-in-One free is limited by the host's PHP upload size,
+> not by the plugin. This catalog is small (text products, no images) so it's
+> well within limits.
+
+### 12b. Create the InfinityFree site
+1. **infinityfree.com → Sign Up** (email + password, no card).
+2. **Create Account** → pick a subdomain (e.g. `janaushdhi.rf.gd`) or plan to
+   attach `janaushadhi-wordpress.oriz.in` (12e). Wait ~5 min to activate.
+3. **Control Panel → Softaculous Apps Installer → WordPress → Install.** Set an
+   admin user/pass → WRITE THEM DOWN.
+4. Log in at `your-site/wp-admin`.
+
+### 12c. Import
+1. On InfinityFree WP → Plugins → Add New → install **All-in-One WP Migration**.
+2. **All-in-One WP Migration → Import → Import from → File** → choose the
+   `.wpress` from 12a → confirm overwrite.
+3. It restores DB + files and **rewrites the URL to the InfinityFree domain**.
+   When done, it prompts you to **re-save Permalinks twice** — do it
+   (Settings → Permalinks → Save).
+4. Log in again (your LocalWP admin credentials came across in the migration).
+
+### 12d. Verify live
+Home, /shop, a product page, /cart, /my-account load on the live URL. Re-test a
+COD + Razorpay test order.
+
+### 12e. Custom domain (optional)
+You own `oriz.in`. InfinityFree → **Addon/Custom Domain** → add
+`janaushadhi-wordpress.oriz.in`, then in **Cloudflare DNS** add a **CNAME**
+`janaushadhi-wordpress` → the InfinityFree target shown. Free SSL via the
+InfinityFree panel (Let's Encrypt). If the domain changes after import, re-run a
+Find & Replace (12a) or set the Site URL in Settings → General.
+
+### 12f. Protect it (InfinityFree deletes low-traffic sites)
+InfinityFree suspends sites with **<5 hits/month**, then deletes after 30–60
+days. Two safety nets:
+- **Backup:** keep the `.wpress` export (and/or re-export after changes). If the
+  site is ever deleted: new InfinityFree account → 12b → 12c (re-import) → back
+  in minutes.
+- **Keep-alive:** a free scheduled ping (e.g. an uptime monitor or a cron hitting
+  the URL every couple of days) keeps it above the inactivity threshold.
+
+### 12g. Go live
+- Confirm the pre-launch **SEO** (Step 9) + **performance** (Step 10) checklists.
+- Switch Razorpay to **Live** keys (Step 7) only after a successful live test.
 
 ---
 
 # Repo deliverables (all committed here)
 
+- `BUILD-COMPLETE.md` — this guide.
 - `theme/` + `janaushadhi-child.zip` — installable Astra child theme.
 - `import/products.csv` + `import/chunks/*` — catalog (full + 5 chunks).
 - `import/build_products_csv.py` — regenerate the full CSV from source.
 - `scripts/split-products-csv.py` — regenerate the chunks.
-- `docs/*` — the per-topic source docs this guide consolidates.
 
 # Backend portability note
 

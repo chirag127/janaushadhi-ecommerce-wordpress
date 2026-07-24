@@ -1,5 +1,8 @@
 # Jan Aushadhi Generic Medicines — WordPress / WooCommerce Store
 
+> **🔗 Live:** _(pending deploy — will be `https://janaushadhi-wordpress.oriz.in`,
+> hosted on InfinityFree; see [`BUILD-COMPLETE.md`](./BUILD-COMPLETE.md) Step 12)_
+
 A production-ready **WordPress + WooCommerce + Elementor** e-commerce site for
 selling generic medicines under the Pradhan Mantri Bhartiya Janaushadhi
 Pariyojana (PMBJP). This repo is a **theme + catalog + build-guide** deliverable —

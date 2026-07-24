@@ -13,96 +13,94 @@ Your local site: `http://janaushdhi-kendra.local/wp-admin/`.
 
 ---
 
-## Why split `db.sql` + `uploads/` (not a `.wpress` blob)
+# LocalWP → Google Drive Backup & Restore (free, no Git LFS)
 
-- **No Git LFS needed.** `.wpress` / Duplicator archives are big binaries that
-  can blow past GitHub's **100 MB/file** hard limit and force paid LFS.
-- The Jan Aushadhi DB is mostly **text** (2,439 products, no product images) →
-  `db.sql` is a few MB, **diff-able**, commits like any code file.
-- `uploads/` here is tiny (logo + placeholder) → commits fine.
-- Restore is a few steps (import SQL, copy uploads) — worth it to stay 100% free.
+How to make the Jan Aushadhi WordPress site **fully restorable forever** — build
+it once in LocalWP, back it up automatically to **Google Drive** (free, no repo
+bloat), and keep git for code + a forever-live static site.
 
----
+> **The split (each tool for its right job):**
+> - **Google Drive** = the BACKUP (full DB + files, automatic, restore anywhere).
+> - **GitHub** = the CODE (theme, catalog CSV, guides) + the forever-live
+>   **static site** on GitHub Pages.
+>
+> A WordPress site = **theme + database + uploads**. Drive holds the DB+uploads
+> backup; git holds the theme+code. Don't put the backup blob in git (100 MB
+> limit, needs paid Git LFS) — Drive is the better home for it.
 
-## PART A — Back up (run whenever the site changes)
-
-### A1. Export the database
-
-**Option 1 — WP-CLI (fastest; LocalWP ships WP-CLI):**
-1. LocalWP → your site → **Open site shell** (right-click the site → "Open site
-   shell", or the shell button).
-2. Run:
-   ```bash
-   wp db export backup/db.sql
-   ```
-   (creates `db.sql` in a `backup/` folder in the site root).
-
-**Option 2 — Adminer (GUI, no shell):**
-1. LocalWP → your site → **Database** tab → **Open Adminer**.
-2. Top-left **Export** → Format **SQL**, Output **save** → download `local.sql`.
-3. Rename it `db.sql`.
-
-### A2. Grab the uploads
-Copy the site's `wp-content/uploads/` folder. Find the site root via LocalWP →
-right-click site → **Show folder** → `app/public/wp-content/uploads/`.
-
-### A3. Copy both into this repo
-```
-repos/own/janaushadhi-wordpress/
-  backup/
-    db.sql              <- from A1
-    uploads/            <- copy of wp-content/uploads (A2)
-```
-
-### A4. Scrub before committing (IMPORTANT)
-- **No live payment keys:** Razorpay keys live in the plugin settings (DB). If
-  you entered **live** keys, either keep them as **test** keys only, or open
-  `db.sql` and blank the `woocommerce_razorpay_settings` values. `.env.example`
-  stays placeholder-only.
-- **No real customer data:** a portfolio dump shouldn't contain real orders/PII.
-  If you placed only test orders, fine; otherwise delete them in WP admin before
-  exporting.
-
-### A5. Commit + push
-```bash
-cd repos/own/janaushadhi-wordpress
-git add backup/db.sql backup/uploads
-git commit -m "chore: backup WP site (db + uploads)"
-git push
-```
-Now the full site is in GitHub. Re-run A1–A5 whenever you change the site.
+Your local site: `http://janaushdhi-kendra.local/wp-admin/`.
 
 ---
 
-## PART B — Restore anywhere (clone → running site)
+## Why Google Drive for the backup (not git)
 
-### B1. Clone + new WordPress
-1. Clone the repo (or `git submodule update` from the workspace).
-2. LocalWP → **Create a new site** (or any WordPress host). Name it, note its
-   URL (e.g. `janaushdhi-kendra.local` again).
+- **No Git LFS, no 100 MB/file limit, no repo bloat** — git's weakness for
+  binaries disappears.
+- **Automatic + scheduled** (set weekly once) vs a manual commit every change.
+- **UpdraftPlus free** does full DB+files → Drive **and restores from Drive** —
+  no paid add-on. (Duplicator + All-in-One WP Migration charge for Drive;
+  UpdraftPlus is the only truly-free Drive option — web-verified 2026-07-24.)
+- Uses your existing **15 GB free** Drive; Google creds already in root `.env`.
 
-### B2. Theme + plugins
-1. Install **Astra** + upload **`janaushadhi-child.zip`** → activate.
-2. Install the plugins from `BUILD-COMPLETE.md` Step 3 (WooCommerce, Elementor,
-   Razorpay, etc.). WordPress core + plugins are free downloads — not stored in
-   git (no need).
+---
 
-### B3. Import the database
-- **WP-CLI:** open the new site's shell →
-  ```bash
-  wp db import /path/to/backup/db.sql
-  # fix URLs if the new site URL differs from the old one:
-  wp search-replace 'http://OLD-url.local' 'http://NEW-url.local' --skip-columns=guid
-  ```
-- **Adminer:** Database tab → Open Adminer → **Import** → choose `db.sql` → run.
-  Then in WP admin → Settings → General, fix Site URL if needed.
+## PART A — Back up to Google Drive (UpdraftPlus, free)
 
-### B4. Restore uploads
-Copy `backup/uploads/` into the new site's `wp-content/uploads/`.
+### A1. Install + connect
+1. WP admin → **Plugins → Add New** → search **UpdraftPlus** → Install →
+   Activate.
+2. **Settings → UpdraftPlus Backups → Settings** tab.
+3. **Remote storage** → click **Google Drive**.
+4. Save Changes → click the **authenticate with Google** link it shows → sign in
+   → **Allow** → you're bounced back to the "Complete setup" button → click it.
 
-### B5. Verify
-Open `/wp-admin`, check pages/products/homepage, run a test order. Done — exact
-store back.
+### A2. Choose what + schedule
+1. Still on the Settings tab: set **Files backup schedule** = Weekly (or your
+   choice) and **Database backup schedule** = Weekly. Keep e.g. 2 retained.
+2. **Include in files backup:** leave all checked (themes, plugins, uploads,
+   others) = full site.
+3. **Save Changes.**
+
+### A3. Run the first backup
+1. **Backup / Restore** tab → **Backup Now**.
+2. Check "include database" + "include files" → **Backup Now**.
+3. Wait for "The backup apparently succeeded and is now complete." It uploads to
+   a folder in your Google Drive.
+
+### A4. Scrub before backing up (IMPORTANT)
+- **No live payment keys:** keep Razorpay keys as **test** keys (they live in the
+  plugin settings inside the DB). `.env.example` stays placeholder-only.
+- **No real customer data:** a portfolio backup shouldn't hold real orders/PII —
+  test orders only.
+
+---
+
+## PART B — Restore anywhere (from Google Drive)
+
+1. Install a fresh WordPress (LocalWP → new site, or any host).
+2. Install **UpdraftPlus** → Settings → connect the **same Google Drive**
+   account (A1).
+3. **Backup / Restore** tab → UpdraftPlus scans Drive and lists your backups →
+   click **Restore** on the latest → tick all components (DB, plugins, themes,
+   uploads, others) → **Restore**.
+4. If the new site URL differs, UpdraftPlus offers a search-replace during
+   restore — accept it. Done: exact store back.
+
+> Theme + plugins download free from WordPress; not stored anywhere by you. The
+> `janaushadhi-child.zip` + Astra install as in `BUILD-COMPLETE.md` Step 2 if a
+> fresh non-restore build is needed.
+
+---
+
+## PART A-alt — Local/manual backup (if you prefer, or Drive is down)
+- **WP-CLI** (LocalWP ships it): open the site shell →
+  `wp db export backup/db.sql` then copy `app/public/wp-content/uploads/`.
+- **Adminer** (GUI): Database tab → Open Adminer → Export → SQL → save.
+- Drop `db.sql` + `uploads/` in a **Google Drive folder** (or local disk). Same
+  restore idea: import the SQL + copy uploads into a new WordPress.
+- Only if you ever want it in git anyway: the DB is small text (few MB, no
+  product images) so a plain `db.sql` commits fine — but Drive is the recommended
+  home.
 
 ---
 
@@ -126,13 +124,16 @@ store whenever you want interactivity.
 ---
 
 ## Recap — three safety layers, all free
-1. **`backup/db.sql` + `backup/uploads/` in git** → exact-restore anywhere.
-2. **Static snapshot on GitHub Pages** → forever-live browseable copy.
+1. **UpdraftPlus → Google Drive** (Part A) → automatic full backup, restore
+   anywhere from Drive. **This is your primary backup.**
+2. **Static snapshot on GitHub Pages** (Part C) → forever-live browseable copy.
 3. **Theme + catalog CSV in git** → rebuild from scratch via `BUILD-COMPLETE.md`
    if all else fails.
 
-No host can delete your work; no paid service (no Git LFS, no backup add-on).
+No host can delete your work; no paid service (no Git LFS, no backup add-on —
+UpdraftPlus Drive is free, GitHub Pages is free).
 
 ## .gitignore note
-The repo ignores `.env`, `.env.local`, and agent-skill dirs. Do **not** ignore
-`backup/` — that's the point. But DO keep secrets out of `db.sql` (Part A4).
+The repo ignores `.env`, `.env.local`, and agent-skill dirs. The DB/uploads
+backup lives in **Google Drive**, not git — so no large blobs in the repo. If you
+ever do keep a local `backup/` folder, keep secrets out of `db.sql` (Part A4).

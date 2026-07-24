@@ -191,3 +191,32 @@ function janaushadhi_dark_mode_toggle() {
 	<?php
 }
 add_action( 'wp_footer', 'janaushadhi_dark_mode_toggle' );
+
+/**
+ * Replace WooCommerce's built-in placeholder with the theme's branded SVG.
+ * Prevents any product thumbnail from rendering as an empty box.
+ * Covers: catalog loops, single product pages, cart, order emails.
+ */
+function janaushadhi_wc_placeholder_img_src( $src ) {
+	return get_stylesheet_directory_uri() . '/images/placeholder.svg';
+}
+add_filter( 'woocommerce_placeholder_img_src', 'janaushadhi_wc_placeholder_img_src' );
+
+/**
+ * Ensure placeholder <img> carries the branded classes so CSS sizing applies.
+ *
+ * @param string $html      Default placeholder HTML from WooCommerce.
+ * @param string $size      Image size slug (e.g. 'woocommerce_thumbnail').
+ * @param array  $dimensions Width/height array.
+ * @return string
+ */
+function janaushadhi_wc_placeholder_img( $html, $size, $dimensions ) {
+	$src = get_stylesheet_directory_uri() . '/images/placeholder.svg';
+	$w   = isset( $dimensions['width'] ) ? (int) $dimensions['width'] : 300;
+	$h   = isset( $dimensions['height'] ) ? (int) $dimensions['height'] : 300;
+	return '<img src="' . esc_url( $src ) . '" alt="' . esc_attr__( 'Product placeholder', 'janaushadhi-child' ) . '"'
+		. ' width="' . $w . '" height="' . $h . '"'
+		. ' class="woocommerce-placeholder wp-post-image ja-placeholder"'
+		. ' />';
+}
+add_filter( 'woocommerce_placeholder_img', 'janaushadhi_wc_placeholder_img', 10, 3 );

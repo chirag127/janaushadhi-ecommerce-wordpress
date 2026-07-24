@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#F4F8F6"/>
+  <rect x="140" y="120" width="120" height="30" rx="6" fill="#1B7A43" opacity="0.15"/>
+  <rect x="155" y="158" width="90" height="8" rx="4" fill="#1B7A43" opacity="0.2"/>
+  <rect x="165" y="174" width="70" height="8" rx="4" fill="#1B7A43" opacity="0.15"/>
+  <circle cx="200" cy="90" r="28" fill="#1B7A43" opacity="0.12"/>
+  <text x="200" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" fill="#1B7A43" opacity="0.5">+</text>
+  <text x="200" y="230" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#52605A">No image available</text>
+  <rect x="1" y="1" width="398" height="398" rx="10" fill="none" stroke="#E2E8E5" stroke-width="2"/>
+</svg>

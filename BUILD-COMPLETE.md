@@ -520,6 +520,23 @@ so All-in-One is the correct free tool here.)
    (Settings → Permalinks → Save).
 4. Log in again (your LocalWP admin credentials came across in the migration).
 
+### 12c-fix — if import fails ("file too big" / upload limit)
+All-in-One WP Migration **free** caps *import* at the host's PHP upload limit,
+and InfinityFree's is low (~10 MB effective). If your `.wpress` is bigger, the
+import upload fails. Two **free** fixes (no paid "Unlimited" extension):
+
+- **Option 1 — raise the PHP upload limit.** InfinityFree Control Panel → **PHP
+  Config / PHP Settings** → set `upload_max_filesize` and `post_max_size` higher
+  (e.g. 128M) → save → retry the Import.
+- **Option 2 — drop the file in via file manager (no upload limit).** Control
+  Panel → **Online File Manager** → go to
+  `htdocs/wp-content/ai1wm-backups/` (create `ai1wm-backups` if missing) →
+  **upload** the `.wpress` there. Back in WP → All-in-One WP Migration →
+  **Backups** tab → your file appears → click **Restore**. This bypasses the
+  browser upload limit entirely.
+
+Only if both fail is the paid extension needed — rare for this small catalog.
+
 ### 12d. Verify live
 Home, /shop, a product page, /cart, /my-account load on the live URL. Re-test a
 COD + Razorpay test order.
